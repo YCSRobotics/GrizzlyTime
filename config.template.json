@@ -2,8 +2,8 @@
   "sheet": "",
   "handsFreeMode": "false",
   "updateNotifier": "true",
-  "idLength": "6",
-  "idLengthFallback": "7",
+  "idLength": "9",
+  "idLengthFallback": "9",
   "applicationName": "Your_Team_Time",
   "grizzlyVerification": "false"
 }

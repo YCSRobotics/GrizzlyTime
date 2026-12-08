@@ -1,5 +1,7 @@
 # GrizzlyTime PI Edition
 
+Current edition version: `3.1.0`
+
 GrizzlyTime PI Edition is a Raspberry Pi deployment of the GrizzlyTime JavaFX time-logging application. It records student and mentor attendance in Google Sheets and supports USB barcode scanners.
 
 This edition targets a Raspberry Pi 4 or 5 running Raspberry Pi OS 64-bit with Desktop. It does not require GPIO hardware: the scanner acts as a USB keyboard and the application communicates with Google Sheets over the network.
@@ -25,7 +27,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full change history.
 ## Customize for another team
 
 1. Download or clone this repository.
-2. Copy `config.template.json` to `config.json`.
+2. Copy `config.example.json` to `config.json`.
 3. Create a copy of `templates/GrizzlyTime-v3-template.xlsx` in Google Sheets and copy its
    spreadsheet ID into `config.json`.
 4. Place that team's Google credentials at
@@ -42,8 +44,9 @@ records. Each team should keep those values local and out of GitHub.
 
 This repository can be used as a GitHub template. Follow [CUSTOMIZATION.md](CUSTOMIZATION.md)
 to create a team spreadsheet, configure the application, replace branding, and deploy to a Pi.
-Start with [config.example.json](config.example.json) and copy it to `config.json` before running
-the application.
+The blank workbook at [templates/GrizzlyTime-v3-template.xlsx](templates/GrizzlyTime-v3-template.xlsx)
+includes the Pi edition's `Meetings` sheet and attendance controls. Start with
+[config.example.json](config.example.json) and copy it to `config.json` before running the application.
 
 This is not a headless service. A graphical desktop session is required because the application uses JavaFX.
 
@@ -80,8 +83,8 @@ If Java 11 is required, install `openjdk-11-jdk` and use it consistently. The Gr
 
 ```bash
 cd ~
-git clone https://github.com/YOUR-ACCOUNT/GrizzlyTime-PI-Edition.git
-cd GrizzlyTime-PI-Edition
+git clone https://github.com/YCSRobotics/GrizzlyTime.git
+cd GrizzlyTime
 ```
 
 Replace `YOUR-ACCOUNT` with the GitHub account that owns this repository.
@@ -109,7 +112,7 @@ For a distributable fat JAR:
 ```bash
 ./gradlew shadowJar
 ls -l build/libs
-java -jar build/libs/GrizzlyTime-3.0.0-all.jar
+java -jar build/libs/GrizzlyTime-3.1.0-all.jar
 ```
 
 The exact JAR filename follows the project version.

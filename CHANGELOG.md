@@ -2,7 +2,7 @@
 
 All notable changes to GrizzlyTime PI Edition are documented here.
 
-## Unreleased - Raspberry Pi Edition
+## 3.1.0 - Raspberry Pi Edition
 
 ### Added
 

@@ -77,7 +77,7 @@ public class Constants {
   public static final boolean kCreditsBearPreserveRatio = true;
   public static final int kCreditsWrapTextWidth = 285;
 
-  public static final String kVersion = "3.0.6";
+  public static final String kVersion = "3.1.0";
 
   // splash constants
   public static final int kSplashWidth = 390;
@@ -87,9 +87,9 @@ public class Constants {
   public static final boolean kMentorFallback = true;
 
   public static final String kUpdateUrl =
-      "https://raw.githubusercontent.com/NullCraft66/GrizzlyTime-Pi-Edition/main/version.txt";
+      "https://raw.githubusercontent.com/YCSRobotics/GrizzlyTime/main/version.txt";
   public static final String kReleaseUrl =
-      "https://github.com/NullCraft66/GrizzlyTime-Pi-Edition/releases";
+      "https://github.com/YCSRobotics/GrizzlyTime/releases";
 
   // user states
   public static final int kIdDoesNotExist = -1;

@@ -6,15 +6,21 @@ plugins {
     id 'java'
     id 'com.github.johnrengelman.shadow' version '7.1.2'
     id 'application'
-    id "org.openjfx.javafxplugin" version "0.0.10" apply false
+    id "org.openjfx.javafxplugin" version "0.1.0" apply false
     id 'com.diffplug.spotless' version '6.1.0'
 }
 
 group 'GrizzlyTime'
-version '2.4.0'
+version '3.1.0'
 mainClassName = "Main"
 
 def javaVer = getVersion()
+def osName = System.getProperty('os.name').toLowerCase()
+def isWindows = osName.contains('win')
+def isMac = osName.contains('mac')
+def isArm64 = System.getProperty('os.arch') == 'aarch64'
+def javafxVer = isArm64 ? '17' : (javaVer >= 21 ? '21.0.2' : (javaVer == 17 ? '18-ea+9' : '11.0.1'))
+def javafxPlatform = isWindows ? 'win' : (isMac ? 'mac' : (isArm64 ? 'linux-aarch64' : 'linux'))
 
 if (javaVer >= 11) {
     apply plugin: "org.openjfx.javafxplugin"
@@ -34,15 +40,13 @@ dependencies {
     implementation group: 'com.google.apis', name: 'google-api-services-sheets', version: 'v4-rev581-1.25.0'
     implementation 'org.json:json:20180813'
 
-    if (javaVer == 11){
-        implementation "org.openjfx:javafx:11.0.1"
-    } else if (javaVer == 17) {
-        implementation "org.openjfx:javafx:18-ea+9"
-    }
+    implementation "org.openjfx:javafx:${javafxVer}"
 }
 
 if (javaVer >= 11) {
     javafx {
+        version = javafxVer
+        platform = javafxPlatform
         modules = [
             'javafx.controls',
             'javafx.media',

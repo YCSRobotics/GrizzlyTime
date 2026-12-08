@@ -69,6 +69,109 @@ public class AlertUtils {
     }
   }
 
+  /** Confirm a user's name before changing their login state. */
+  public boolean confirmUserName(String firstName, String lastName) {
+    return confirmInput("Are you " + firstName + " " + lastName + "?");
+  }
+
+  public boolean confirmUserNameFromBackground(String displayName) {
+    return confirmInput("Are you " + displayName.trim() + "?");
+  }
+
+  /** Ask for a replacement ID after the scanned ID was rejected. */
+  public String getIdentityLookup() {
+    if (Platform.isFxApplicationThread()) {
+      return showIdentityLookupDialog();
+    }
+
+    AtomicReference<String> result = new AtomicReference<>(null);
+    AtomicBoolean isSet = new AtomicBoolean(false);
+    Platform.runLater(
+        () -> {
+          result.set(showIdentityLookupDialog());
+          isSet.set(true);
+        });
+    while (!isSet.get()) {}
+    return result.get();
+  }
+
+  public String getMeetingAdminAction() {
+    Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+    ImageView icon = new ImageView(new Image(Constants.kApplicationIcon));
+    icon.setFitWidth(40);
+    icon.setFitHeight(40);
+    icon.setPreserveRatio(true);
+    alert.setGraphic(icon);
+    alert.initOwner(stage);
+    alert.getDialogPane().getStylesheets().add(Constants.kRootStylesheet);
+    alert.getDialogPane().getStyleClass().add("myDialog");
+    ImageView dialogIcon = new ImageView(new Image(Constants.kApplicationIcon));
+    dialogIcon.setFitWidth(40);
+    dialogIcon.setFitHeight(40);
+    dialogIcon.setPreserveRatio(true);
+    alert.setGraphic(dialogIcon);
+    alert.setTitle("Meeting Controls");
+    alert.setHeaderText("Choose a meeting action");
+    ButtonType end = new ButtonType("End Meeting");
+    ButtonType extend = new ButtonType("Extend Meeting");
+    ButtonType start = new ButtonType("Start Meeting");
+    alert.getButtonTypes().setAll(start, end, extend, ButtonType.CANCEL);
+    Optional<ButtonType> result = alert.showAndWait();
+    if (!result.isPresent() || result.get() == ButtonType.CANCEL) return null;
+    if (result.get() == start) return "START";
+    return result.get() == end ? "END" : "EXTEND";
+  }
+
+  public String[] getNewMeeting() {
+    TextInputDialog nameDialog = new TextInputDialog("Meeting");
+    nameDialog.initOwner(stage);
+    nameDialog.setTitle("Start Meeting");
+    nameDialog.setHeaderText("Enter a name for the new meeting.");
+    nameDialog.setContentText("Meeting name:");
+    Optional<String> name = nameDialog.showAndWait();
+    if (!name.isPresent() || name.get().trim().isEmpty()) return null;
+
+    TextInputDialog durationDialog = new TextInputDialog("1:00");
+    durationDialog.initOwner(stage);
+    durationDialog.setTitle("Start Meeting");
+    durationDialog.setHeaderText("Enter the meeting duration as hours:minutes.");
+    durationDialog.setContentText("Duration:");
+    Optional<String> duration = durationDialog.showAndWait();
+    if (!duration.isPresent()) return null;
+    return new String[] {name.get().trim(), duration.get().trim()};
+  }
+
+  public long[] getMeetingExtension() {
+    TextInputDialog dialog = new TextInputDialog("0:30");
+    dialog.initOwner(stage);
+    dialog.setTitle("Extend Meeting");
+    dialog.setHeaderText("Enter additional time as hours:minutes");
+    dialog.setContentText("Extension:");
+    Optional<String> result = dialog.showAndWait();
+    if (!result.isPresent()) return null;
+    try {
+      String[] parts = result.get().trim().split(":");
+      long hours = Long.parseLong(parts[0]);
+      long minutes = parts.length > 1 ? Long.parseLong(parts[1]) : 0;
+      if (hours < 0 || minutes < 0 || minutes > 59) return null;
+      return new long[] {hours, minutes};
+    } catch (Exception e) {
+      return null;
+    }
+  }
+
+  private String showIdentityLookupDialog() {
+    TextInputDialog dialog = new TextInputDialog();
+    dialog.initOwner(stage);
+    dialog.setTitle("Find Your ID");
+    dialog.setHeaderText("Search using your name or email address.");
+    dialog.setContentText("Name or email:");
+    dialog.getDialogPane().getStylesheets().add(Constants.kRootStylesheet);
+    dialog.getEditor().requestFocus();
+    Optional<String> result = dialog.showAndWait();
+    return result.orElse(null);
+  }
+
   private boolean customDialog(String title, String header, String message) {
     // Create the custom dialog.
     Dialog dialog = new Dialog<>();

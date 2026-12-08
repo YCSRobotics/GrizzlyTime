@@ -18,15 +18,16 @@ public class Constants {
   public static final int kEmailColumn = 3;
 
   // camera feed size
-  public static final int kCameraHeight = 400;
+  public static final int kCameraHeight = 250;
 
   // window constants
-  public static final boolean kWindowResizable = false;
+  public static final boolean kWindowResizable = true;
 
   // sheet codes
   public static final int kMainSheet = 0;
   public static final int kLogSheet = 1;
   public static final int kRegistrationSheet = 2;
+  public static final int kMeetingsSheet = 3;
 
   // configuration locations
   public static final String kConfigName = "config.json";
@@ -51,7 +52,7 @@ public class Constants {
           + LocalDbActivity.kIdLengthFallback
           + " digit ID number.";
   public static final int kMainStageWidth = 608;
-  public static final int kMainStageHeight = 630;
+  public static final int kMainStageHeight = 720;
   public static final String kApplicationName = "GrizzlyTime JavaFX Edition";
 
   // credits ui constants
@@ -59,19 +60,24 @@ public class Constants {
       ""
           + "GrizzlyTime is a JavaFX application programmed originally for FRC Team 66, Grizzly Robotics. "
           + "GrizzlyTime was programmed by Grizzly Robotics Team Captain of Year 2018/2019, Dalton Smith. "
+          + "This edition was maintained and extended by Ephraim Kisia, "
+          + "including meeting scheduling, attendance automation, ID lookup, "
+          + "Pi update tools, and updated RFID-compatible input support. "
           + "All rights and permissions are reserved. Content is licensed under MIT. See below for more information.";
   public static final String kCreditsList =
       "GrizzlyTime uses the following open source projects:\n"
           + "Google Java API Client 1.23.0\n"
           + "Commons-IO 2.6\n"
-          + "Org.Json";
+          + "Org.Json\n\n"
+          + "Original project: https://github.com/YCSRobotics/GrizzlyTime\n"
+          + "Raspberry Pi edition: https://github.com/NullCraft66/GrizzlyTime-Pi-Edition";
   public static final int kCreditsStageWidth = 630;
   public static final int kCreditsStageHeight = 550;
   public static final int kCreditsBearHeight = 225;
   public static final boolean kCreditsBearPreserveRatio = true;
   public static final int kCreditsWrapTextWidth = 285;
 
-  public static final String kVersion = "2.4.0";
+  public static final String kVersion = "3.1.0";
 
   // splash constants
   public static final int kSplashWidth = 390;
@@ -83,7 +89,7 @@ public class Constants {
   public static final String kUpdateUrl =
       "https://raw.githubusercontent.com/YCSRobotics/GrizzlyTime/main/version.txt";
   public static final String kReleaseUrl =
-      "https://github.com/YCSRobotics/GrizzlyTime/wiki/5.-Updating-GrizzlyTime";
+      "https://github.com/YCSRobotics/GrizzlyTime/releases";
 
   // user states
   public static final int kIdDoesNotExist = -1;

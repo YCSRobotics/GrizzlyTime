@@ -2,6 +2,7 @@ package scenes;
 
 import activities.KeyActivity;
 import activities.LocalDbActivity;
+import activities.MeetingActivity;
 import activities.UserActivity;
 import exceptions.CancelledUserCreationException;
 import exceptions.ConnectToWorksheetException;
@@ -35,10 +36,13 @@ public class GrizzlyScene {
   // this scene directly
   private static Label messageText = new Label("");
 
+  private static Label meetingStatusText = new Label("No active meeting");
+
   private static TextField studentIDBox = new TextField();
 
   // define our scene objects
   private Button loginButton = new Button("Login/Logout");
+  private Hyperlink forgotIdLink = new Hyperlink("Forgot ID?");
   private UserActivity userActivity = new UserActivity();
   private Text description = new Text(Constants.kUserTutorial);
   private Hyperlink creditsLink = new Hyperlink("Credits");
@@ -75,15 +79,21 @@ public class GrizzlyScene {
 
   public void updateInterface(GridPane root) {
 
+    root.setAlignment(Pos.CENTER);
+
     // create the upper image
+    imageView.setPreserveRatio(true);
+    imageView.setSmooth(true);
     imageView.setFitHeight(Constants.kCameraHeight);
     GridPane.setHalignment(imageView, HPos.CENTER);
     root.add(imageView, 0, 0);
 
     // update CSS IDS
     messageText.setId("messageText");
+    meetingStatusText.setId("meetingStatus");
     studentIDBox.setId("textBox");
     loginButton.setId("confirmButton");
+    forgotIdLink.setId("hyperlinkBottom");
     creditsLink.setId("hyperlinkBottom");
     optionsLink.setId("hyperlinkBottom");
     creditsText.setId("hyperlinkBottom");
@@ -99,11 +109,13 @@ public class GrizzlyScene {
     options.setAlignment(Pos.CENTER);
     title.setAlignment(Pos.CENTER);
     messageText.setAlignment(Pos.CENTER);
+    meetingStatusText.setAlignment(Pos.CENTER);
     description.setTextAlignment(TextAlignment.CENTER);
     description.setId("textDescription");
 
     // manually align message text because Gridpane is weird
     GridPane.setHalignment(messageText, HPos.CENTER);
+    GridPane.setHalignment(meetingStatusText, HPos.CENTER);
     GridPane.setHalignment(description, HPos.CENTER);
     GridPane.setHalignment(subRoot, HPos.CENTER);
 
@@ -118,9 +130,11 @@ public class GrizzlyScene {
     title.add(description, 0, 1);
     options.add(studentIDBox, 0, 0);
     options.add(loginButton, 1, 0);
+    options.add(forgotIdLink, 0, 1);
     subRoot.add(title, 0, 0);
     subRoot.add(options, 0, 1);
-    subRoot.add(messageText, 0, 2);
+    subRoot.add(meetingStatusText, 0, 2);
+    subRoot.add(messageText, 0, 3);
 
     // sub root details
     subRoot.setVgap(10);
@@ -135,6 +149,7 @@ public class GrizzlyScene {
 
   public void reShowUI(GridPane root) {
     root.setId("main");
+    root.setAlignment(Pos.CENTER);
 
     // add to root pane
     root.add(imageView, 0, 0);
@@ -149,6 +164,16 @@ public class GrizzlyScene {
 
     // login button event handler
     loginButton.setOnAction(event -> confirmLogin());
+
+    forgotIdLink.setOnAction(
+        event -> {
+          String replacementId = findIdFromIdentity();
+          studentIDBox.clear();
+          if (replacementId != null && !replacementId.trim().isEmpty()) {
+            studentIDBox.setText(replacementId.trim());
+          }
+          studentIDBox.requestFocus();
+        });
 
     creditsLink.setOnAction(event -> showCredits());
 
@@ -171,7 +196,22 @@ public class GrizzlyScene {
 
   // helper login method
   private void confirmLogin() {
+    // RFID readers and barcode scanners commonly add trailing whitespace before Enter.
+    String normalizedId = studentIDBox.getText().trim();
+    studentIDBox.setText(normalizedId);
     setMessageBoxText("Processing...");
+
+    // Admin LogOut ALL
+    if (normalizedId.equals("0000000")) {
+      handleMeetingControls();
+      return;
+    }
+
+    MeetingActivity meeting = MeetingActivity.getActiveInstance();
+    if (meeting != null && !meeting.isActiveNow()) {
+      setMessageBoxText("No active meeting. An administrator must enter 0000000 to start one.");
+      return;
+    }
 
     // confirm the ID is vslid
     if (!userActivity.isValidID(studentIDBox.getText())) {
@@ -207,6 +247,51 @@ public class GrizzlyScene {
     }
   }
 
+  private void handleMeetingControls() {
+    String action = alertUtils.getMeetingAdminAction();
+    MeetingActivity meeting = MeetingActivity.getActiveInstance();
+    if (meeting == null || action == null) {
+      setMessageBoxText("");
+      studentIDBox.clear();
+      return;
+    }
+    if (action.equals("START")) {
+      String[] meetingInfo = alertUtils.getNewMeeting();
+      if (meetingInfo != null) {
+        try {
+          String[] duration = meetingInfo[1].split(":");
+          long hours = Long.parseLong(duration[0]);
+          long minutes = duration.length > 1 ? Long.parseLong(duration[1]) : 0;
+          if (hours >= 0 && minutes >= 0 && minutes < 60) {
+            meeting.startMeeting(meetingInfo[0], hours, minutes);
+          }
+        } catch (Exception e) {
+          setMessageBoxText("Use a duration like 1:30.");
+        }
+      }
+    } else if (action.equals("END")) {
+      meeting.endMeeting();
+    } else {
+      long[] extension = alertUtils.getMeetingExtension();
+      if (extension != null) meeting.extendMeeting(extension[0], extension[1]);
+    }
+    studentIDBox.clear();
+  }
+
+  private String findIdFromIdentity() {
+    String identity = alertUtils.getIdentityLookup();
+    if (identity == null || identity.trim().isEmpty()) return null;
+    try {
+      String id = userActivity.findUserIdByIdentity(identity);
+      if (id == null) setMessageBoxText("No unique matching user was found.");
+      return id;
+    } catch (Exception e) {
+      LoggingUtils.log(Level.WARNING, e);
+      setMessageBoxText("Unable to search for your ID. Please try again.");
+      return null;
+    }
+  }
+
   // login the user, check if hands free or not
   private void loginUser() {
     // separate login process on different thread to ensure
@@ -223,14 +308,37 @@ public class GrizzlyScene {
           // attempt login/logout and or account creation
           // do nothing if account creation was cancelled
           try {
-            // check if the user is logged in, and that user exists
-            if (!(userActivity.isUserLoggedIn(studentIDBox.getText()))) {
-              LoggingUtils.log(Level.INFO, "Logging in: " + studentIDBox.getText());
-              userActivity.loginUser(studentIDBox.getText());
+            // Admin LogOut ALL
+            if (studentIDBox.getText().equals("0000000")) {
+              userActivity.logoutAllUsers();
+              return;
+            }
+            String userID = studentIDBox.getText();
+            String displayName = userActivity.getUserDisplayName(userID);
 
+            // Unknown IDs use the existing account-creation flow.
+            if (displayName == null) {
+              if (!(userActivity.isUserLoggedIn(userID))) {
+                LoggingUtils.log(Level.INFO, "Logging in: " + userID);
+                userActivity.loginUser(userID);
+              }
+            } else if (alertUtils.confirmUserNameFromBackground(displayName)) {
+              if (!userActivity.isUserLoggedIn(userID)) {
+                LoggingUtils.log(Level.INFO, "Logging in: " + userID);
+                userActivity.loginUser(userID);
+              } else {
+                LoggingUtils.log(Level.INFO, "Logging out: " + userID);
+                userActivity.logoutUser(userID);
+              }
             } else {
-              LoggingUtils.log(Level.INFO, "Logging out: " + studentIDBox.getText());
-              userActivity.logoutUser(studentIDBox.getText());
+              String replacementId = findIdFromIdentity();
+              studentIDBox.clear();
+              if (replacementId != null && !replacementId.trim().isEmpty()) {
+                studentIDBox.setText(replacementId.trim());
+                confirmLogin();
+              } else {
+                setMessageBoxText("Enter a new ID number to continue.");
+              }
             }
 
           } catch (CancelledUserCreationException e) {
@@ -263,6 +371,14 @@ public class GrizzlyScene {
       messageText.setText(text);
     } else {
       Platform.runLater(() -> messageText.setText(text));
+    }
+  }
+
+  public static void setMeetingStatus(String text) {
+    if (Platform.isFxApplicationThread()) {
+      meetingStatusText.setText(text);
+    } else {
+      Platform.runLater(() -> meetingStatusText.setText(text));
     }
   }
 

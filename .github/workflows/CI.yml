@@ -6,8 +6,8 @@ jobs:
   check-format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-java@v2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -25,20 +25,25 @@ jobs:
         os: [ubuntu, windows, macos]
         jvm: ['11', '17']
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-java@v2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: ${{ matrix.jvm }}
       - name: Fix permissions
-        if: ${{ matrix.os }} == "ubuntu" || ${{ matrix.os }} == "macos"
+        if: ${{ matrix.os == 'ubuntu' || matrix.os == 'macos' }}
         run: |
           chmod +x ./gradlew
-      - name: Build ShadowJar
-        run: |
-          ./gradlew shadowJar
+      - name: Build ShadowJar on Unix
+        if: ${{ matrix.os != 'windows' }}
+        run: ./gradlew shadowJar
+        shell: bash
+      - name: Build ShadowJar on Windows
+        if: ${{ matrix.os == 'windows' }}
+        run: gradlew.bat shadowJar
+        shell: cmd
       - name: Publish ShadowJar
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: grizzlytime-ci-jar
           path: build/libs/

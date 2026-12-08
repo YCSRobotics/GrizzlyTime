@@ -42,6 +42,7 @@ public class MeetingActivity {
 
   public synchronized void endMeeting() {
     endedMeetingKey = "manual-" + LocalDate.now();
+    recordAttendanceTotal();
     users.logoutAllUsers();
     updateMeetingRow("ENDED", LocalTime.now());
     GrizzlyScene.setMessageBoxText("Meeting ended. Everyone has been logged out.");
@@ -174,6 +175,7 @@ public class MeetingActivity {
             && !"PROCESSED".equalsIgnoreCase(status)
             && !"ENDED".equalsIgnoreCase(status)) {
           endedMeetingKey = key;
+          recordAttendanceTotal();
           users.logoutAllUsers();
           updateMeetingRow("ENDED", endDateTime.toLocalTime());
           GrizzlyScene.setMeetingStatus("No active meeting");
@@ -263,6 +265,17 @@ public class MeetingActivity {
       }
     } catch (Exception e) {
       LoggingUtils.log(Level.WARNING, e);
+    }
+  }
+
+  /** Saves the final live attendance count in column H of the meeting row. */
+  private void recordAttendanceTotal() {
+    try {
+      if (activeMeetingRow == null) return;
+      database.updateSpreadSheet(
+          activeMeetingRow, 8, String.valueOf(users.countLoggedInUsers()), Constants.kMeetingsSheet);
+    } catch (Exception e) {
+      LoggingUtils.log(Level.WARNING, "Unable to save attendance total: " + e.getMessage());
     }
   }
 }

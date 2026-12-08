@@ -266,6 +266,17 @@ public class UserActivity {
     Platform.runLater(() -> GrizzlyScene.setMessageBoxText("All users have been logged out."));
   }
 
+  /** Returns the number of users currently marked as logged in. */
+  public int countLoggedInUsers() {
+    int count = 0;
+    ArrayList<String> ids = dbUtils.getColumnData(Constants.kStudentIdColumn, Constants.kMainSheet);
+    for (int i = 1; i < ids.size(); i++) {
+      String loggedIn = dbUtils.getCellData(i, Constants.kLoggedInColumn, Constants.kMainSheet);
+      if ("TRUE".equalsIgnoreCase(loggedIn.trim())) count++;
+    }
+    return count;
+  }
+
   // checks if ID is valid long and x digit number (x based on config file)
   public boolean isValidID(String userID) {
     int idLength = LocalDbActivity.kIdLength;
